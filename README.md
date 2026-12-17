@@ -1,61 +1,38 @@
-# Project Rebuild: Modular Physical & Mental Transformation Architecture
+# Project Rebuild
 
-> A component-driven Flutter application engineering a unified, low-latency ecosystem for synchronizing physical metrics and mental well-being in real-time.
+A Flutter personal tracking prototype with dashboard, workouts, nutrition, progress and journal tabs, plus supporting screens. Existing Firebase Auth and Firestore code requires an owner-selected development project. No clinical benefits, rendering complexity or measured frame rates are claimed.
 
-![App UI Architecture](./assets/images/2.Dashboard.jfif)
+## Local build without an account
 
-## Systems Architecture & Data Flow
+Use Flutter 3.35.7 / Dart 3.9.2 or a compatible SDK (the project requires Dart 3.9.2+).
 
-Project Rebuild leverages a component-driven UI architecture that decouples distinct domains into highly focused routing tabs (`dashboard_tab`, `workouts_tab`, `nutrition_tab`, `journal_tab`, `mobility_tab`). This strict separation of concerns allows for independent feature scaling without polluting global state. By maintaining modular feature boundaries, the application ensures O(1) complexity in rendering individual components and limits unnecessary widget rebuilds.
+```sh
+flutter pub get
+flutter test
+flutter build web --no-web-resources-cdn
+flutter run -d chrome
+```
 
-The architecture integrates Cloud Firestore (NoSQL) for the real-time synchronization of diverse data streams via asynchronous fetching. Instead of monolithic payloads, the system retrieves localized document snapshots (e.g., retrieving specific week schemas like `week_01` for the `workouts_tab`). This asynchronous architecture minimizes latency and prevents UI blocking on the main thread, achieving sustained 60fps performance on Android devices, even during heavy DOM manipulation.
+A clean checkout now builds and opens **Local setup required** without creating a Firebase session. It no longer imports an absent ignored `firebase_options.dart`. This setup screen is not an offline version of the tracking features.
 
-The UI rendering engine is explicitly optimized utilizing a custom "FIRE" Dark Theme (`#121212` / `#1E1E1E`), which incorporates complex glassmorphism effects mathematically driven by `BackdropFilter` and matrix blurring techniques.
+## Owner-selected Firebase configuration
 
-### Visual Architecture Documentation
-* **Authentication Module – Flutter & Firebase:** User authentication interface designed in Flutter and integrated with Firebase Authentication for secure login and account management.
-  ![Authentication Module – Flutter & Firebase](./assets/images/1.auth.jfif)
-* **Core Dashboard – Progress Analytics System:** Main dashboard displaying workout progress, streak tracking, level system, and real-time performance metrics implemented using Flutter and Cloud Firestore.
-  ![Core Dashboard – Progress Analytics System](./assets/images/2.Dashboard.jfif)
-* **Nutrition & Hydration Tracking Module:** Module for tracking daily calorie intake, protein consumption, and water levels with dynamic progress indicators and user-defined targets.
-  ![Nutrition & Hydration Tracking Module](./assets/images/3.Nutrition.jfif)
-* **Mental Health & Reflection Tracking Interface:** Daily reflection module with mood and energy sliders, journaling features, and structured data storage using Firebase Firestore.
-  ![Mental Health & Reflection Tracking Interface](./assets/images/4.Journal.jfif)
-* **Workout Planning & Progress System:** Workout scheduling interface organized by weekly plans, designed to track exercise routines and progression over time.
-  ![Workout Planning & Progress System](./assets/images/5,Workouts.jfif)
-* **Application Navigation & Feature Architecture:** Side navigation system showcasing modular app architecture with features such as notes, scheduling, mobility tracking, and settings management.
-  ![Application Navigation & Feature Architecture](./assets/images/6.Navigation.jfif)
+No project is configured or connected by these changes. After owner review, copy `firebase.local.example.json` to ignored `firebase.local.json` and supply the intended development project's Firebase client configuration. The four required fields are API key, app ID, messaging sender ID and project ID; web Auth may also require auth domain, and storage may require bucket. Do not put service-account keys or privileged credentials in this file.
 
-## Tech Stack & Dependencies
+```sh
+flutter run -d chrome --dart-define-from-file=firebase.local.json
+```
 
-* **Frontend Framework:** Flutter (Dart)
-* **Backend Services:** Firebase Auth (Session Management), Cloud Firestore (NoSQL Real-Time Sync)
-* **Data Visualization:** `fl_chart`, `percent_indicator`
-* **Media Serving:** `chewie`, `video_player` (Native instructional media)
-* **Formatting & UI:** `intl`, `font_awesome_flutter`
+The configuration is explicit per build, replacing the previous generated Dart-options import. Use the app ID for the platform you are building. Existing native Google services files alone do not activate this path. Missing/partial options keep the app in setup mode; Firebase initialization failures show an actionable setup screen. Native platform setup, allowed Auth domains/providers and Firestore rules must be verified by the owner before real data is entered. Do not connect production for a demo.
 
-## Setup & Execution
+The application has not been given Firestore rules or access-control certification by these local checks. Password reset remains an explicitly labelled placeholder. Auth operations now release loading state after failure and dispose text controllers; actual sign-up, sign-in and profile-write behavior still need an isolated Firebase/emulator integration check.
 
-To execute this architecture locally, ensure the Flutter SDK and a target device/emulator are configured.
+## Verification
 
-1. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/yourusername/project-rebuild.git
-   cd project-rebuild
-   ```
+The five replacement tests use the correct `project_rebuild` package name and cover absent/partial configuration, explicit project selection, account-free app setup, a 320px failure screen and invalid-video error/disposal. No live Auth or Firestore requests are involved. `flutter analyze` reports no issues after fixing async context access, nullable video controllers and deprecated opacity calls. The web build packages renderer resources locally rather than requiring a renderer CDN.
 
-2. **Fetch Dependencies:**
-   ```bash
-   flutter pub get
-   ```
+Existing screenshots in `assets/images/` document earlier screens; they are not performance or current integration test evidence. Preserve repository history and keep local Firebase files ignored.
 
-3. **Inject Backend Credentials:**
-   The application requires authorized Firebase credentials to connect to the backend.
-   * Obtain the `google-services.json` file from the Firebase console.
-   * Inject the file into the `android/app/` directory.
-   * If compiling for iOS, inject `GoogleService-Info.plist` into the `ios/Runner/` directory.
+## Remaining integration/security work
 
-4. **Deploy Application:**
-   ```bash
-   flutter run
-   ```
+Several existing feature screens write to shared top-level Firestore collections. Per-user data isolation and rules need a dedicated review and emulator tests before personal or multi-user tracking data is entered. No rules have been deployed or verified here. Live sign-in, sign-up, profile writes and physical-device media playback remain untested.

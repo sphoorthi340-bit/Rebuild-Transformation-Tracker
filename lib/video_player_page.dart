@@ -13,12 +13,12 @@ class VideoPlayerPage extends StatefulWidget {
   });
 
   @override
-  _VideoPlayerPageState createState() => _VideoPlayerPageState();
+  State<VideoPlayerPage> createState() => _VideoPlayerPageState();
 }
 
 class _VideoPlayerPageState extends State<VideoPlayerPage> {
-  late VideoPlayerController _videoPlayerController;
-  late ChewieController _chewieController;
+  VideoPlayerController? _videoPlayerController;
+  ChewieController? _chewieController;
   bool _isLoading = true;
 
   @override
@@ -29,31 +29,28 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   Future<void> _initializePlayer() async {
     try {
-      _videoPlayerController = VideoPlayerController.networkUrl(
+      final video = VideoPlayerController.networkUrl(
         Uri.parse(widget.videoUrl),
       );
-      
-      await _videoPlayerController.initialize();
-      
+      _videoPlayerController = video;
+      await video.initialize();
+      if (!mounted) return;
       _chewieController = ChewieController(
-        videoPlayerController: _videoPlayerController,
+        videoPlayerController: video,
         autoPlay: true,
         looping: true,
-        errorBuilder: (context, errorMessage) {
-          return Center(
-            child: Text(
-              errorMessage,
-              style: const TextStyle(color: Colors.white),
-            ),
-          );
-        },
+        errorBuilder: (context, errorMessage) => Center(
+          child: Text(
+            errorMessage,
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
       );
-      
       setState(() {
         _isLoading = false;
       });
-    } catch (e) {
-      print("Error initializing video player: $e");
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });
@@ -62,25 +59,21 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   @override
   void dispose() {
-    _videoPlayerController.dispose();
-    _chewieController.dispose();
+    _chewieController?.dispose();
+    _videoPlayerController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.exerciseName),
-      ),
+      appBar: AppBar(title: Text(widget.exerciseName)),
       body: Center(
         child: _isLoading
             ? const CircularProgressIndicator()
-            : _chewieController.videoPlayerController.value.isInitialized
-                ? Chewie(
-                    controller: _chewieController,
-                  )
-                : const Text('Error: Could not load video.'),
+            : _chewieController != null
+            ? Chewie(controller: _chewieController!)
+            : const Text('Error: Could not load video.'),
       ),
     );
   }

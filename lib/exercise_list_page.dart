@@ -45,7 +45,7 @@ class ExerciseListPage extends StatelessWidget {
           BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
             child: Container(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withValues(alpha: 0.3),
             ),
           ),
           
@@ -91,10 +91,10 @@ class ExerciseListPage extends StatelessWidget {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12.0),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor.withOpacity(0.8),
+                      color: Theme.of(context).cardColor.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: Colors.orange.withOpacity(0.2),
+                        color: Colors.orange.withValues(alpha: 0.2),
                         width: 1,
                       ),
                     ),

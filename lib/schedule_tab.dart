@@ -122,7 +122,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
         habitKey: isCompleted,
       }, SetOptions(merge: true));
     } catch (e) {
-      print("Error updating habit: $e");
+      debugPrint("Error updating habit: $e");
     }
   }
 
@@ -131,7 +131,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
     try {
       await FirebaseFirestore.instance.collection(collectionName).doc(docId).delete();
     } catch (e) {
-      print("Error deleting habit: $e");
+      debugPrint("Error deleting habit: $e");
     }
   }
 
@@ -273,15 +273,15 @@ class _ScheduleTabState extends State<ScheduleTab> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16.0),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor.withOpacity(0.8),
+        color: Theme.of(context).cardColor.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.orange.withOpacity(0.2),
+          color: Colors.orange.withValues(alpha: 0.2),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange.withOpacity(0.1),
+            color: Colors.orange.withValues(alpha: 0.1),
             blurRadius: 10.0,
             spreadRadius: 2.0,
           ),
@@ -313,7 +313,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
           BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
             child: Container(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withValues(alpha: 0.3),
             ),
           ),
           

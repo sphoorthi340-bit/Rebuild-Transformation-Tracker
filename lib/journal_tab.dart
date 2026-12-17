@@ -52,6 +52,7 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
         'timestamp': FieldValue.serverTimestamp(), 
       });
 
+      if (!mounted) return;
       _notesController.clear();
       setState(() {
         _mood = 5.0;
@@ -63,6 +64,7 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
         const SnackBar(content: Text('Check-in saved!')),
       );
     } catch (e) {
+      if (!mounted) return;
       setState(() { _isLoading = false; });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to save: $e')),
@@ -89,7 +91,7 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
           BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
             child: Container(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withValues(alpha: 0.3),
             ),
           ),
           
@@ -116,7 +118,7 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
                   // --- Custom Styled TabBar Chips ---
                   Container(
                     decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor.withOpacity(0.5),
+                      color: Theme.of(context).cardColor.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: TabBar(
@@ -259,15 +261,15 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
   Widget _buildGlowCard({required Widget child}) {
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor.withOpacity(0.8),
+        color: Theme.of(context).cardColor.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.orange.withOpacity(0.2),
+          color: Colors.orange.withValues(alpha: 0.2),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange.withOpacity(0.1),
+            color: Colors.orange.withValues(alpha: 0.1),
             blurRadius: 10.0,
             spreadRadius: 2.0,
           ),
