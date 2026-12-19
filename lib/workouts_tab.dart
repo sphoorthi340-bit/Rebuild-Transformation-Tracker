@@ -163,12 +163,12 @@ class _WorkoutsTabState extends State<WorkoutsTab> {
         }
       },
       // Styling for the "orange glow" pill
-      backgroundColor: Colors.white.withOpacity(0.1),
+      backgroundColor: Colors.white.withValues(alpha: 0.1),
       selectedColor: Colors.orange,
       labelStyle: TextStyle(color: isSelected ? Colors.black : Colors.white, fontWeight: FontWeight.bold),
       shape: StadiumBorder(
         side: BorderSide(
-          color: isSelected ? Colors.orange : Colors.white.withOpacity(0.2),
+          color: isSelected ? Colors.orange : Colors.white.withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -200,15 +200,15 @@ class _WorkoutsTabState extends State<WorkoutsTab> {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: Theme.of(context).cardColor.withOpacity(0.8),
+          color: Theme.of(context).cardColor.withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: Colors.orange.withOpacity(0.3),
+            color: Colors.orange.withValues(alpha: 0.3),
             width: 1,
           ),
           boxShadow: [
             BoxShadow( // This creates the "glow" effect
-              color: Colors.orange.withOpacity(0.1),
+              color: Colors.orange.withValues(alpha: 0.1),
               blurRadius: 8.0,
               spreadRadius: 1.0,
             ),

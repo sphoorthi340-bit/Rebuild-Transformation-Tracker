@@ -45,6 +45,7 @@ class _ProgressTabState extends State<ProgressTab> {
         'thighs': thighs,
       });
 
+      if (!mounted) return;
       _weightController.clear();
       _chestController.clear();
       _armsController.clear();
@@ -56,6 +57,7 @@ class _ProgressTabState extends State<ProgressTab> {
         const SnackBar(content: Text('Progress saved!')),
       );
     } catch (e) {
+      if (!mounted) return;
       setState(() { _isLoading = false; });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to save: $e')),
@@ -144,7 +146,7 @@ class _ProgressTabState extends State<ProgressTab> {
             BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
               child: Container(
-                color: Colors.black.withOpacity(0.3),
+                color: Colors.black.withValues(alpha: 0.3),
               ),
             ),
             
@@ -211,11 +213,11 @@ class _ProgressTabState extends State<ProgressTab> {
                                   show: true,
                                   drawVerticalLine: true,
                                   getDrawingHorizontalLine: (value) => FlLine(
-                                    color: Colors.grey.withOpacity(0.1),
+                                    color: Colors.grey.withValues(alpha: 0.1),
                                     strokeWidth: 1,
                                   ),
                                   getDrawingVerticalLine: (value) => FlLine(
-                                    color: Colors.grey.withOpacity(0.1),
+                                    color: Colors.grey.withValues(alpha: 0.1),
                                     strokeWidth: 1,
                                   ),
                                 ),
@@ -236,7 +238,7 @@ class _ProgressTabState extends State<ProgressTab> {
                                     dotData: const FlDotData(show: true),
                                     belowBarData: BarAreaData(
                                       show: true,
-                                      color: Colors.orange.withOpacity(0.2),
+                                      color: Colors.orange.withValues(alpha: 0.2),
                                     ),
                                   ),
                                 ],
@@ -317,15 +319,15 @@ class _ProgressTabState extends State<ProgressTab> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16.0),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor.withOpacity(0.8),
+        color: Theme.of(context).cardColor.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.orange.withOpacity(0.2),
+          color: Colors.orange.withValues(alpha: 0.2),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.orange.withOpacity(0.1),
+            color: Colors.orange.withValues(alpha: 0.1),
             blurRadius: 10.0,
             spreadRadius: 2.0,
           ),
@@ -371,7 +373,7 @@ class _ProgressTabState extends State<ProgressTab> {
                 BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
                   child: Container(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha: 0.3),
                   ),
                 ),
                 SingleChildScrollView(
@@ -414,7 +416,7 @@ class _ProgressTabState extends State<ProgressTab> {
                 BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
                   child: Container(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha: 0.3),
                   ),
                 ),
                 SingleChildScrollView(
