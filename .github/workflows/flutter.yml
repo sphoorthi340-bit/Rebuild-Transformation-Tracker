@@ -16,3 +16,5 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web --no-web-resources-cdn
+      - run: flutter test --dart-define=SHOWCASE_DEMO=true
+      - run: flutter build web --dart-define=SHOWCASE_DEMO=true --base-href /Tech-Portfolio-Website/demos/rebuild/ --no-web-resources-cdn --pwa-strategy=none

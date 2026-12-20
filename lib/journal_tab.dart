@@ -1,3 +1,4 @@
+import 'app_data.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui'; // Needed for the blur filter
@@ -14,8 +15,8 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
   late TabController _tabController;
 
   // --- Variables for the Daily Check-in ---
-  double _mood = 5.0; 
-  double _energy = 5.0; 
+  double _mood = 5.0;
+  double _energy = 5.0;
   final TextEditingController _notesController = TextEditingController();
   bool _isLoading = false;
 
@@ -40,16 +41,16 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
       );
       return;
     }
-    setState(() { _isLoading = true; });
+    setState(() {
+      _isLoading = true;
+    });
 
     try {
-      final collection = FirebaseFirestore.instance.collection('journal');
-      
-      await collection.add({
+      await AppData.add('journal', {
         'mood': _mood,
         'energy': _energy,
         'notes': _notesController.text,
-        'timestamp': FieldValue.serverTimestamp(), 
+        'timestamp': FieldValue.serverTimestamp(),
       });
 
       if (!mounted) return;
@@ -60,18 +61,20 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
         _isLoading = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Check-in saved!')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Check-in saved!')));
     } catch (e) {
       if (!mounted) return;
-      setState(() { _isLoading = false; });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to save: $e')),
-      );
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to save: $e')));
     }
   }
-  
+
   // --- Main Build Method ---
   @override
   Widget build(BuildContext context) {
@@ -81,20 +84,19 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
           // --- 1. Background Image ---
           Container(
             decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('assets/images/login_bg.jpg'),
-                fit: BoxFit.cover,
+              gradient: LinearGradient(
+                colors: [Color(0xFF121212), Color(0xFF30251D)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
           ),
           // --- 2. Blur Effect ---
           BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
-            child: Container(
-              color: Colors.black.withValues(alpha: 0.3),
-            ),
+            child: Container(color: Colors.black.withValues(alpha: 0.3)),
           ),
-          
+
           // --- 3. Scrollable Content ---
           // Use SafeArea to avoid the top phone notch
           SafeArea(
@@ -199,10 +201,12 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
               max: 10,
               divisions: 9,
               label: _mood.round().toString(),
-              activeColor: Colors.orange, 
+              activeColor: Colors.orange,
               thumbColor: Colors.orange.shade100,
               onChanged: (double value) {
-                setState(() { _mood = value; });
+                setState(() {
+                  _mood = value;
+                });
               },
             ),
             const SizedBox(height: 24),
@@ -221,7 +225,9 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
               activeColor: Colors.blueAccent,
               thumbColor: Colors.blue.shade100,
               onChanged: (double value) {
-                setState(() { _energy = value; });
+                setState(() {
+                  _energy = value;
+                });
               },
             ),
             const SizedBox(height: 24),
@@ -248,7 +254,10 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
                   ? const CircularProgressIndicator()
                   : const Text(
                       'Save Check-in',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
             ),
           ],
@@ -256,7 +265,7 @@ class _JournalTabState extends State<JournalTab> with TickerProviderStateMixin {
       ),
     );
   }
-  
+
   // --- Helper: Builds the "glass/glow" card ---
   Widget _buildGlowCard({required Widget child}) {
     return Container(

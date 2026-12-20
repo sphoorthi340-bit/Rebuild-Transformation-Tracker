@@ -1,3 +1,4 @@
+import 'app_data.dart';
 
 import 'package:flutter/material.dart';
 
@@ -25,10 +26,10 @@ class _HomePageState extends State<HomePage> {
   // --- 2. THIS IS YOUR NEW LIST OF 5 CORE TABS ---
   static final List<Widget> _widgetOptions = <Widget>[
     const DashboardTab(), // Index 0
-    const WorkoutsTab(),  // Index 1
+    const WorkoutsTab(), // Index 1
     const NutritionTab(), // Index 2
-    const ProgressTab(),  // Index 3
-    const JournalTab(),   // Index 4
+    const ProgressTab(), // Index 3
+    const JournalTab(), // Index 4
   ];
 
   void _onItemTapped(int index) {
@@ -36,17 +37,33 @@ class _HomePageState extends State<HomePage> {
       _selectedIndex = index;
     });
   }
-  
+
   // --- 3. HELPER TO NAVIGATE TO A NEW PAGE (for the drawer) ---
   void _navigateToPage(Widget page) {
+    if (showcaseDemo) {
+      Navigator.pop(context);
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Outside the sample workflow'),
+          content: const Text(
+            'This guest build demonstrates Dashboard, Workouts, Nutrition, Progress and daily Journal using local fictional data. Other features use the normal authenticated configuration.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Back'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     // Close the drawer first
     Navigator.pop(context);
-    
+
     // We use push to navigate to a new screen
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
   @override
@@ -57,7 +74,7 @@ class _HomePageState extends State<HomePage> {
         // The AppBar automatically adds the hamburger menu icon (≡)
         // when a Drawer is present.
       ),
-      
+
       // --- 4. THE NEW SIDE DRAWER (HAMBURGER MENU) ---
       drawer: Drawer(
         backgroundColor: const Color(0xFF1E1E1E), // Match theme
@@ -73,7 +90,7 @@ class _HomePageState extends State<HomePage> {
                 style: TextStyle(
                   color: Colors.black, // Dark text on light background
                   fontSize: 24,
-                  fontWeight: FontWeight.bold
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
@@ -101,9 +118,62 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
       ),
-      
+
       // The body is just the selected tab from our 5-item list
-      body: _widgetOptions.elementAt(_selectedIndex),
+      body: Column(
+        children: [
+          if (showcaseDemo)
+            StreamBuilder<int>(
+              stream: AppData.changes.stream,
+              builder: (context, snapshot) => Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'LOCAL SAMPLE · FICTIONAL DATA',
+                      style: TextStyle(
+                        color: Colors.orange,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '${AppData.completed.length} sample activities · ${AppData.records['journal']?.length ?? 0} journal entries. Refresh clears edits. No Firebase connection.',
+                    ),
+                    Wrap(
+                      spacing: 12,
+                      children: [
+                        TextButton(
+                          onPressed: AppData.reset,
+                          child: const Text('Reset sample'),
+                        ),
+                        TextButton(
+                          onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('How it works'),
+                              content: const Text(
+                                'The original Flutter widgets read from AppData. Sample mode supplies in-memory documents and streams; the authenticated build uses Firestore. No health outcomes or persistence are promised. Exercise videos are unavailable in the sample.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: const Text('Back'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          child: const Text('How it works'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          Expanded(child: ClipRect(child: _widgetOptions.elementAt(_selectedIndex))),
+        ],
+      ),
 
       // --- 5. THE NEW, CLEAN 5-ITEM BOTTOM BAR ---
       bottomNavigationBar: BottomNavigationBar(
@@ -124,10 +194,7 @@ class _HomePageState extends State<HomePage> {
             icon: Icon(Icons.show_chart),
             label: 'Progress',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.book),
-            label: 'Journal',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.book), label: 'Journal'),
         ],
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,

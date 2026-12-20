@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'app_data.dart';
 import 'package:flutter/material.dart';
 import 'exercise_list_page.dart';
 
@@ -39,7 +39,8 @@ class _WorkoutsTabState extends State<WorkoutsTab> {
             Container(
               height: 50,
               padding: const EdgeInsets.only(left: 16.0),
-              child: ListView( // Use a scrollable ListView for the chips
+              child: ListView(
+                // Use a scrollable ListView for the chips
                 scrollDirection: Axis.horizontal,
                 children: [
                   _buildWeekChip('WEEK 01', 'week_01'),
@@ -56,17 +57,18 @@ class _WorkoutsTabState extends State<WorkoutsTab> {
               padding: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 8.0),
               child: Text(
                 'WEEK PROGRESS',
-                style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, letterSpacing: 1.2),
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                ),
               ),
             ),
 
             // --- 3. StreamBuilder to get the workout data ---
-            StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-              stream: FirebaseFirestore.instance
-                  .collection('program')
-                  .doc(_currentWeekId)
-                  .snapshots(),
-              builder: (context, AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> snapshot) {
+            StreamBuilder<DataDocument>(
+              stream: AppData.document('program', _currentWeekId),
+              builder: (context, AsyncSnapshot<DataDocument> snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
@@ -79,56 +81,66 @@ class _WorkoutsTabState extends State<WorkoutsTab> {
 
                 final workoutData = snapshot.data!.data();
                 if (workoutData == null) {
-                   return const Center(child: Text('Workout data is empty.'));
+                  return const Center(child: Text('Workout data is empty.'));
                 }
-                
+
                 final List<Widget> workoutDayCards = [];
 
                 // --- 4. Build the list of cards ---
                 if (workoutData.containsKey('monday_workout')) {
-                  workoutDayCards.add(_buildWorkoutDayCard(
-                    context: context,
-                    dayName: 'MONDAY',
-                    workoutTitle: 'Push Day',
-                    dayKey: 'monday_workout',
-                    icon: Icons.fitness_center,
-                  ));
+                  workoutDayCards.add(
+                    _buildWorkoutDayCard(
+                      context: context,
+                      dayName: 'MONDAY',
+                      workoutTitle: 'Push Day',
+                      dayKey: 'monday_workout',
+                      icon: Icons.fitness_center,
+                    ),
+                  );
                 }
                 if (workoutData.containsKey('tuesday_workout')) {
-                  workoutDayCards.add(_buildWorkoutDayCard(
-                    context: context,
-                    dayName: 'TUESDAY',
-                    workoutTitle: 'Leg Day',
-                    dayKey: 'tuesday_workout',
-                    icon: Icons.directions_run,
-                  ));
+                  workoutDayCards.add(
+                    _buildWorkoutDayCard(
+                      context: context,
+                      dayName: 'TUESDAY',
+                      workoutTitle: 'Leg Day',
+                      dayKey: 'tuesday_workout',
+                      icon: Icons.directions_run,
+                    ),
+                  );
                 }
                 if (workoutData.containsKey('wednesday_workout')) {
-                  workoutDayCards.add(_buildWorkoutDayCard(
-                    context: context,
-                    dayName: 'WEDNESDAY',
-                    workoutTitle: 'Mobility',
-                    dayKey: 'wednesday_workout',
-                    icon: Icons.self_improvement,
-                  ));
+                  workoutDayCards.add(
+                    _buildWorkoutDayCard(
+                      context: context,
+                      dayName: 'WEDNESDAY',
+                      workoutTitle: 'Mobility',
+                      dayKey: 'wednesday_workout',
+                      icon: Icons.self_improvement,
+                    ),
+                  );
                 }
                 if (workoutData.containsKey('thursday_workout')) {
-                  workoutDayCards.add(_buildWorkoutDayCard(
-                    context: context,
-                    dayName: 'THURSDAY',
-                    workoutTitle: 'Calisthenics',
-                    dayKey: 'thursday_workout',
-                    icon: Icons.local_fire_department,
-                  ));
+                  workoutDayCards.add(
+                    _buildWorkoutDayCard(
+                      context: context,
+                      dayName: 'THURSDAY',
+                      workoutTitle: 'Calisthenics',
+                      dayKey: 'thursday_workout',
+                      icon: Icons.local_fire_department,
+                    ),
+                  );
                 }
                 if (workoutData.containsKey('friday_workout')) {
-                  workoutDayCards.add(_buildWorkoutDayCard(
-                    context: context,
-                    dayName: 'FRIDAY',
-                    workoutTitle: 'Full Body',
-                    dayKey: 'friday_workout',
-                    icon: Icons.bolt,
-                  ));
+                  workoutDayCards.add(
+                    _buildWorkoutDayCard(
+                      context: context,
+                      dayName: 'FRIDAY',
+                      workoutTitle: 'Full Body',
+                      dayKey: 'friday_workout',
+                      icon: Icons.bolt,
+                    ),
+                  );
                 }
 
                 // --- 5. Display the cards in a Grid ---
@@ -165,10 +177,15 @@ class _WorkoutsTabState extends State<WorkoutsTab> {
       // Styling for the "orange glow" pill
       backgroundColor: Colors.white.withValues(alpha: 0.1),
       selectedColor: Colors.orange,
-      labelStyle: TextStyle(color: isSelected ? Colors.black : Colors.white, fontWeight: FontWeight.bold),
+      labelStyle: TextStyle(
+        color: isSelected ? Colors.black : Colors.white,
+        fontWeight: FontWeight.bold,
+      ),
       shape: StadiumBorder(
         side: BorderSide(
-          color: isSelected ? Colors.orange : Colors.white.withValues(alpha: 0.2),
+          color: isSelected
+              ? Colors.orange
+              : Colors.white.withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -190,7 +207,8 @@ class _WorkoutsTabState extends State<WorkoutsTab> {
           context,
           MaterialPageRoute(
             builder: (context) => ExerciseListPage(
-              collectionId: 'program', // This tells it to look in the 'program' collection
+              collectionId:
+                  'program', // This tells it to look in the 'program' collection
               weekId: _currentWeekId,
               dayKey: dayKey,
               dayName: '$dayName - $workoutTitle',
@@ -207,7 +225,8 @@ class _WorkoutsTabState extends State<WorkoutsTab> {
             width: 1,
           ),
           boxShadow: [
-            BoxShadow( // This creates the "glow" effect
+            BoxShadow(
+              // This creates the "glow" effect
               color: Colors.orange.withValues(alpha: 0.1),
               blurRadius: 8.0,
               spreadRadius: 1.0,
@@ -229,10 +248,7 @@ class _WorkoutsTabState extends State<WorkoutsTab> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  dayName,
-                  style: const TextStyle(color: Colors.grey),
-                ),
+                Text(dayName, style: const TextStyle(color: Colors.grey)),
                 Text(
                   workoutTitle,
                   style: const TextStyle(

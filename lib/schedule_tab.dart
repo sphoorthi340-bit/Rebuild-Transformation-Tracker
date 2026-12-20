@@ -304,10 +304,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
         children: [
           Container(
             decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('assets/images/login_bg.jpg'),
-                fit: BoxFit.cover,
-              ),
+              gradient: LinearGradient(colors: [Color(0xFF121212), Color(0xFF30251D)], begin: Alignment.topLeft, end: Alignment.bottomRight),
             ),
           ),
           BackdropFilter(
