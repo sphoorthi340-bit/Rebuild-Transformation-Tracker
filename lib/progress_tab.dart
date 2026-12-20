@@ -1,3 +1,4 @@
+import 'app_data.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart'; // 1. IMPORT THE CHART PACKAGE
 import 'package:flutter/material.dart';
@@ -27,7 +28,9 @@ class _ProgressTabState extends State<ProgressTab> {
 
   // --- 1. Function to Save Progress (Same as before) ---
   Future<void> _saveProgress() async {
-    setState(() { _isLoading = true; });
+    setState(() {
+      _isLoading = true;
+    });
 
     final double weight = double.tryParse(_weightController.text) ?? 0;
     final double chest = double.tryParse(_chestController.text) ?? 0;
@@ -36,7 +39,7 @@ class _ProgressTabState extends State<ProgressTab> {
     final double thighs = double.tryParse(_thighsController.text) ?? 0;
 
     try {
-      await FirebaseFirestore.instance.collection('progress_log').add({
+      await AppData.add('progress_log', {
         'timestamp': FieldValue.serverTimestamp(),
         'weight': weight,
         'chest': chest,
@@ -52,16 +55,20 @@ class _ProgressTabState extends State<ProgressTab> {
       _waistController.clear();
       _thighsController.clear();
 
-      setState(() { _isLoading = false; });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Progress saved!')),
-      );
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Progress saved!')));
     } catch (e) {
       if (!mounted) return;
-      setState(() { _isLoading = false; });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to save: $e')),
-      );
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to save: $e')));
     }
   }
 
@@ -71,10 +78,12 @@ class _ProgressTabState extends State<ProgressTab> {
     final double weightKg = double.tryParse(_bmiWeightController.text) ?? 0;
 
     if (heightCm <= 0 || weightKg <= 0) {
-      setState(() { _bmiResult = 'Please enter valid numbers'; });
+      setState(() {
+        _bmiResult = 'Please enter valid numbers';
+      });
       return;
     }
-    
+
     final double heightM = heightCm / 100;
     final double bmi = weightKg / (heightM * heightM);
 
@@ -85,39 +94,40 @@ class _ProgressTabState extends State<ProgressTab> {
 
   // --- 3. Widget to build the history "Data Story" page (NEW DESIGN) ---
   Widget _buildHistoryPage() {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('progress_log')
-          .orderBy('timestamp', descending: false) 
-          .snapshots(),
-      builder: (context, AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot) {
+    return StreamBuilder<DataQuery>(
+      stream: AppData.query('progress_log'),
+      builder: (context, AsyncSnapshot<DataQuery> snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty || snapshot.data!.docs.length <= 1) {
-          return const Center(child: Text('Log at least two entries to see your graph.'));
+        if (!snapshot.hasData ||
+            snapshot.data!.docs.isEmpty ||
+            snapshot.data!.docs.length <= 1) {
+          return const Center(
+            child: Text('Log at least two entries to see your graph.'),
+          );
         }
 
         // --- Process Data for Graph ---
         final List<FlSpot> weightSpots = [];
-        final List<DocumentSnapshot> progressDocs = snapshot.data!.docs;
-        
+        final List<DataDocument> progressDocs = snapshot.data!.docs;
+
         // Get latest measurements
         final latestData = progressDocs.last.data() as Map<String, dynamic>;
         final String chest = (latestData['chest'] ?? 0).toString();
         final String arms = (latestData['arms'] ?? 0).toString();
         final String waist = (latestData['waist'] ?? 0).toString();
-        final String thighs = (latestData['thighs'] ?? 0).toString(); 
+        final String thighs = (latestData['thighs'] ?? 0).toString();
 
         double minWeight = double.maxFinite;
         double maxWeight = double.minPositive;
-        int validSpotIndex = 0; 
+        int validSpotIndex = 0;
 
         for (int i = 0; i < progressDocs.length; i++) {
           if (progressDocs[i].id == 'init') continue;
           final data = progressDocs[i].data() as Map<String, dynamic>;
           final double weight = (data['weight'] ?? 0).toDouble();
-          
+
           if (weight > 0) {
             if (weight < minWeight) minWeight = weight;
             if (weight > maxWeight) maxWeight = weight;
@@ -125,31 +135,31 @@ class _ProgressTabState extends State<ProgressTab> {
             validSpotIndex++;
           }
         }
-        
+
         if (weightSpots.isEmpty) {
           return const Center(child: Text('Log your weight to see the graph.'));
         }
 
         // --- Build The UI ---
-        return Stack( // Use a Stack for the background image
+        return Stack(
+          // Use a Stack for the background image
           children: [
             // --- Background Image ---
             Container(
               decoration: const BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage('assets/images/login_bg.jpg'),
-                  fit: BoxFit.cover,
+                gradient: LinearGradient(
+                  colors: [Color(0xFF121212), Color(0xFF30251D)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
               ),
             ),
             // --- Blur Effect ---
             BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
-              child: Container(
-                color: Colors.black.withValues(alpha: 0.3),
-              ),
+              child: Container(color: Colors.black.withValues(alpha: 0.3)),
             ),
-            
+
             // --- Scrollable Content ---
             SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
@@ -175,15 +185,26 @@ class _ProgressTabState extends State<ProgressTab> {
                         children: [
                           const Text(
                             'Quick Stats',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 16),
-                          _buildStatRow(Icons.local_fire_department, 'Current Streak', '12 days strong'),
+                          _buildStatRow(
+                            Icons.local_fire_department,
+                            'Current Streak',
+                            '12 days strong',
+                          ),
                           const SizedBox(height: 12),
-                          _buildStatRow(Icons.fitness_center, 'Workouts This Week', '5/7 completed'),
+                          _buildStatRow(
+                            Icons.fitness_center,
+                            'Workouts This Week',
+                            '5/7 completed',
+                          ),
                         ],
                       ),
-                    )
+                    ),
                   ),
 
                   // --- Weight Trend Graph Card ---
@@ -195,19 +216,25 @@ class _ProgressTabState extends State<ProgressTab> {
                         children: [
                           const Text(
                             'Weight Trend',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             "You're up 5 lbs since Oct 01", // Placeholder
-                            style: TextStyle(color: Colors.orange, fontSize: 14),
+                            style: TextStyle(
+                              color: Colors.orange,
+                              fontSize: 14,
+                            ),
                           ),
                           const SizedBox(height: 20),
                           SizedBox(
                             height: 200,
                             child: LineChart(
                               LineChartData(
-                                minY: minWeight - 2, 
+                                minY: minWeight - 2,
                                 maxY: maxWeight + 2,
                                 gridData: FlGridData(
                                   show: true,
@@ -223,10 +250,28 @@ class _ProgressTabState extends State<ProgressTab> {
                                 ),
                                 borderData: FlBorderData(show: false),
                                 titlesData: FlTitlesData(
-                                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40, getTitlesWidget: (value, meta) => Text(value.toStringAsFixed(0), style: const TextStyle(color: Colors.grey, fontSize: 10)))),
-                                  bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                                  leftTitles: AxisTitles(
+                                    sideTitles: SideTitles(
+                                      showTitles: true,
+                                      reservedSize: 40,
+                                      getTitlesWidget: (value, meta) => Text(
+                                        value.toStringAsFixed(0),
+                                        style: const TextStyle(
+                                          color: Colors.grey,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  bottomTitles: AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  topTitles: AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
+                                  rightTitles: AxisTitles(
+                                    sideTitles: SideTitles(showTitles: false),
+                                  ),
                                 ),
                                 lineBarsData: [
                                   LineChartBarData(
@@ -238,7 +283,9 @@ class _ProgressTabState extends State<ProgressTab> {
                                     dotData: const FlDotData(show: true),
                                     belowBarData: BarAreaData(
                                       show: true,
-                                      color: Colors.orange.withValues(alpha: 0.2),
+                                      color: Colors.orange.withValues(
+                                        alpha: 0.2,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -249,7 +296,7 @@ class _ProgressTabState extends State<ProgressTab> {
                       ),
                     ),
                   ),
-                  
+
                   // --- Body Measurements Card ---
                   _buildGlowCard(
                     child: Padding(
@@ -259,16 +306,39 @@ class _ProgressTabState extends State<ProgressTab> {
                         children: [
                           const Text(
                             'Body Measurements',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 16),
-                          _buildMeasurementRow(Icons.format_size, 'Chest', '$chest inches', '+1.2 in (last 30 d)'),
-                          _buildMeasurementRow(Icons.fitness_center, 'Arms', '$arms inches', '+0.5 in (last 30 d)'),
-                          _buildMeasurementRow(Icons.straighten, 'Waist', '$waist inches', '-0.8 in (last 30 d)'),
-                          _buildMeasurementRow(Icons.directions_run, 'Thighs', '$thighs inches', '+1.0 in (last 30 d)'),
+                          _buildMeasurementRow(
+                            Icons.format_size,
+                            'Chest',
+                            '$chest inches',
+                            '+1.2 in (last 30 d)',
+                          ),
+                          _buildMeasurementRow(
+                            Icons.fitness_center,
+                            'Arms',
+                            '$arms inches',
+                            '+0.5 in (last 30 d)',
+                          ),
+                          _buildMeasurementRow(
+                            Icons.straighten,
+                            'Waist',
+                            '$waist inches',
+                            '-0.8 in (last 30 d)',
+                          ),
+                          _buildMeasurementRow(
+                            Icons.directions_run,
+                            'Thighs',
+                            '$thighs inches',
+                            '+1.0 in (last 30 d)',
+                          ),
                         ],
                       ),
-                    )
+                    ),
                   ),
                 ],
               ),
@@ -287,13 +357,21 @@ class _ProgressTabState extends State<ProgressTab> {
         const SizedBox(width: 12),
         Text(title, style: const TextStyle(fontSize: 16)),
         const Spacer(),
-        Text(value, style: const TextStyle(fontSize: 16, color: Colors.white70)),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 16, color: Colors.white70),
+        ),
       ],
     );
   }
 
   // Helper for Measurement rows (Now with sub-text)
-  Widget _buildMeasurementRow(IconData icon, String title, String value, String change) {
+  Widget _buildMeasurementRow(
+    IconData icon,
+    String title,
+    String value,
+    String change,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
@@ -305,15 +383,24 @@ class _ProgressTabState extends State<ProgressTab> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              Text(change, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                change,
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              ),
             ],
-          )
+          ),
         ],
       ),
     );
   }
-  
+
   // --- Helper: Builds the "glass/glow" card ---
   Widget _buildGlowCard({required Widget child}) {
     return Container(
@@ -364,17 +451,16 @@ class _ProgressTabState extends State<ProgressTab> {
               children: [
                 Container(
                   decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/login_bg.jpg'),
-                      fit: BoxFit.cover,
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF121212), Color(0xFF30251D)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
                   ),
                 ),
                 BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
-                  child: Container(
-                    color: Colors.black.withValues(alpha: 0.3),
-                  ),
+                  child: Container(color: Colors.black.withValues(alpha: 0.3)),
                 ),
                 SingleChildScrollView(
                   padding: const EdgeInsets.all(16.0),
@@ -393,7 +479,10 @@ class _ProgressTabState extends State<ProgressTab> {
                         ),
                         child: _isLoading
                             ? const CircularProgressIndicator()
-                            : const Text('Save Progress', style: TextStyle(fontSize: 16)),
+                            : const Text(
+                                'Save Progress',
+                                style: TextStyle(fontSize: 16),
+                              ),
                       ),
                     ],
                   ),
@@ -407,24 +496,29 @@ class _ProgressTabState extends State<ProgressTab> {
               children: [
                 Container(
                   decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/login_bg.jpg'),
-                      fit: BoxFit.cover,
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF121212), Color(0xFF30251D)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
                   ),
                 ),
                 BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
-                  child: Container(
-                    color: Colors.black.withValues(alpha: 0.3),
-                  ),
+                  child: Container(color: Colors.black.withValues(alpha: 0.3)),
                 ),
                 SingleChildScrollView(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: [
                       const SizedBox(height: 20),
-                      Text(_bmiResult, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      Text(
+                        _bmiResult,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 20),
                       _buildTextField(_bmiHeightController, 'Height (cm)'),
                       _buildTextField(_bmiWeightController, 'Weight (kg)'),
@@ -434,7 +528,10 @@ class _ProgressTabState extends State<ProgressTab> {
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 50),
                         ),
-                        child: const Text('Calculate BMI', style: TextStyle(fontSize: 16)),
+                        child: const Text(
+                          'Calculate BMI',
+                          style: TextStyle(fontSize: 16),
+                        ),
                       ),
                     ],
                   ),

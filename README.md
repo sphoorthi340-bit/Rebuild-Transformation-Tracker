@@ -36,3 +36,31 @@ Existing screenshots in `assets/images/` document earlier screens; they are not 
 ## Remaining integration/security work
 
 Several existing feature screens write to shared top-level Firestore collections. Per-user data isolation and rules need a dedicated review and emulator tests before personal or multi-user tracking data is entered. No rules have been deployed or verified here. Live sign-in, sign-up, profile writes and physical-device media playback remain untested.
+
+## Account-free Flutter sample build
+
+![Actual Flutter dashboard with local fictional data](docs/preview/rebuild-1440.png)
+
+Open the populated dashboard, browse a sample exercise, complete it and add a fictional daily journal check-in. The activity and journal counters update in the real navigation shell. Reset clears changes; refresh creates a new in-memory session. No Firebase initialization occurs in this explicit build.
+
+```sh
+flutter pub get
+flutter test --dart-define=SHOWCASE_DEMO=true
+flutter build web --dart-define=SHOWCASE_DEMO=true --base-href /Tech-Portfolio-Website/demos/rebuild/ --no-web-resources-cdn --pwa-strategy=none
+```
+
+Use Flutter 3.35.7 as pinned in CI. The output is `build/web`. Serve it at the configured prefix; use `/` for a standalone root. GitHub Pages distributes this build through the existing portfolio site. Path routing stays inside Flutter and the index is refreshed safely; no service worker intercepts other portfolio pages. Roboto is bundled locally under its included OFL license, avoiding a required font download.
+
+```mermaid
+flowchart LR
+  Main[Explicit SHOWCASE_DEMO build] --> Local[In-memory AppData documents and streams]
+  Local --> Widgets[Existing Dashboard / Workouts / Nutrition / Progress / Journal widgets]
+  Widgets --> Edits[Local sample edits and reset]
+  Normal[Normal configured build] --> Firebase[Original Firebase initialization and Firestore adapter]
+```
+
+`lib/app_data.dart` supplies the existing feature widgets through document/query adapters. Normal authenticated builds retain Firestore. Direct Firebase features were inventoried in Dashboard, exercise lists, Workouts, Nutrition, Progress, Journal, Glowup, Schedule and Settings. The five core tabs use the adapter; extra drawer features are explicitly unavailable in sample mode, so they cannot silently initialize Firebase. Missing exercise videos are omitted. The former nonexistent background image is replaced by an in-app gradient.
+
+Validation: Flutter analysis reports no issues; eight sample-mode tests pass, including real widget navigation, activity completion, journal save/reset and existing setup/video cases. The web build succeeds. Desktop and 390 px emulated browser checks load the real Flutter renderer with zero external requests, zero Firebase calls and no JavaScript errors. Physical-phone verification remains unavailable. Real Firestore rules and authenticated user-data isolation remain separate requirements before storing real information.
+
+The demo retains the app's existing physical/mental tracking design and does not claim health outcomes or exercise safety validation. Use fictional entries only. Rollback replaces the portfolio's Flutter artifact with its preceding reviewed build; local edits are disposable by design.

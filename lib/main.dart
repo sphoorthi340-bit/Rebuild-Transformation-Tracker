@@ -1,3 +1,5 @@
+import 'app_data.dart';
+import 'home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_configuration.dart';
@@ -6,6 +8,10 @@ import 'auth_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (showcaseDemo) {
+    runApp(const MyApp(home: HomePage()));
+    return;
+  }
   final options = firebaseOptionsFrom(localFirebaseValues);
   if (options == null) {
     runApp(const MyApp());

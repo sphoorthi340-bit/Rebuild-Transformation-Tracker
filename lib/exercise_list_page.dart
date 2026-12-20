@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'app_data.dart';
 import 'package:flutter/material.dart';
 import 'video_player_page.dart';
 import 'dart:ui'; // Needed for the blur filter
@@ -8,9 +8,9 @@ class ExerciseListPage extends StatelessWidget {
   // We now accept a 'collectionId'
   final String collectionId; // e.g., 'program' or 'mobility'
   // --- END OF FIX ---
-  
-  final String weekId;       // e.g., 'week_01' or 'morning_flow'
-  final String dayKey;       // e.g., 'monday_workout' or 'exercises'
+
+  final String weekId; // e.g., 'week_01' or 'morning_flow'
+  final String dayKey; // e.g., 'monday_workout' or 'exercises'
   final String dayName;
 
   const ExerciseListPage({
@@ -28,6 +28,18 @@ class ExerciseListPage extends StatelessWidget {
         title: Text(dayName),
         backgroundColor: Colors.transparent, // Make app bar transparent
         elevation: 0,
+        actions: [
+          if (showcaseDemo)
+            TextButton(
+              onPressed: () {
+                AppData.complete('$weekId/$dayKey');
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Sample activity completed')),
+                );
+              },
+              child: const Text('Complete sample'),
+            ),
+        ],
       ),
       // Use a Stack to put the background image behind the list
       body: Stack(
@@ -35,30 +47,26 @@ class ExerciseListPage extends StatelessWidget {
           // --- Background Image ---
           Container(
             decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('assets/images/login_bg.jpg'),
-                fit: BoxFit.cover,
+              gradient: LinearGradient(
+                colors: [Color(0xFF121212), Color(0xFF30251D)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
           ),
           // --- Blur Effect ---
           BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
-            child: Container(
-              color: Colors.black.withValues(alpha: 0.3),
-            ),
+            child: Container(color: Colors.black.withValues(alpha: 0.3)),
           ),
-          
+
           // --- The List of Exercises ---
-          StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+          StreamBuilder<DataDocument>(
             // --- 2. THIS IS THE FIX ---
             // Use the new 'collectionId' variable
-            stream: FirebaseFirestore.instance
-                .collection(collectionId) 
-                .doc(weekId)
-                .snapshots(),
+            stream: AppData.document(collectionId, weekId),
             // --- END OF FIX ---
-            builder: (context, AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> snapshot) { 
+            builder: (context, AsyncSnapshot<DataDocument> snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               }
@@ -70,11 +78,13 @@ class ExerciseListPage extends StatelessWidget {
               if (docData == null) {
                 return const Center(child: Text('Workout data is empty.'));
               }
-              
+
               final List<dynamic> exercises = docData[dayKey] ?? [];
 
               if (exercises.isEmpty) {
-                return const Center(child: Text('No exercises found for this day.'));
+                return const Center(
+                  child: Text('No exercises found for this day.'),
+                );
               }
 
               return ListView.builder(
@@ -84,7 +94,7 @@ class ExerciseListPage extends StatelessWidget {
                   final exercise = exercises[index] as Map<String, dynamic>;
                   final String name = exercise['name'] ?? 'No name';
                   final String reps = exercise['reps'] ?? 'No reps';
-                  final String videoUrl = exercise['video'] ?? ''; 
+                  final String videoUrl = exercise['video'] ?? '';
                   final bool hasVideo = videoUrl.isNotEmpty;
 
                   // --- 3. STYLED "GLOW" CARD ---
@@ -99,12 +109,28 @@ class ExerciseListPage extends StatelessWidget {
                       ),
                     ),
                     child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-                      title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                      subtitle: Text(reps, style: const TextStyle(color: Colors.grey)),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 20.0,
+                        vertical: 8.0,
+                      ),
+                      title: Text(
+                        name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      subtitle: Text(
+                        reps,
+                        style: const TextStyle(color: Colors.grey),
+                      ),
                       trailing: hasVideo
-                          ? Icon(Icons.play_circle_filled, color: Colors.orange, size: 30)
-                          : null, 
+                          ? Icon(
+                              Icons.play_circle_filled,
+                              color: Colors.orange,
+                              size: 30,
+                            )
+                          : null,
                       onTap: hasVideo
                           ? () {
                               Navigator.push(

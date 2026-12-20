@@ -1,9 +1,9 @@
+import 'app_data.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'exercise_list_page.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'dart:ui'; // Needed for blur
-import 'package:firebase_auth/firebase_auth.dart'; // <-- 1. ADD THIS
 
 class DashboardTab extends StatefulWidget {
   const DashboardTab({super.key});
@@ -18,9 +18,12 @@ class _DashboardTabState extends State<DashboardTab> {
   final String _todayWorkoutName = 'Today: Push Day';
 
   // Helper: Builds the "glass/glow" card
-  Widget _buildGlowCard({required Widget child, required BuildContext context}) {
+  Widget _buildGlowCard({
+    required Widget child,
+    required BuildContext context,
+  }) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16.0), 
+      margin: const EdgeInsets.only(bottom: 16.0),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(16),
@@ -58,8 +61,9 @@ class _DashboardTabState extends State<DashboardTab> {
             Text(
               title,
               style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontWeight: FontWeight.bold),
+                color: Colors.white.withValues(alpha: 0.7),
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 12),
             content,
@@ -76,38 +80,34 @@ class _DashboardTabState extends State<DashboardTab> {
         children: [
           Container(
             decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('assets/images/login_bg.jpg'),
-                fit: BoxFit.cover,
+              gradient: LinearGradient(
+                colors: [Color(0xFF121212), Color(0xFF30251D)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
           ),
           BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
-            child: Container(
-              color: Colors.black.withValues(alpha: 0.3),
-            ),
+            child: Container(color: Colors.black.withValues(alpha: 0.3)),
           ),
-          
+
           SingleChildScrollView(
             padding: const EdgeInsets.all(16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                
                 // --- 2. MOTIVATION HEADER (NOW DYNAMIC) ---
-                StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                StreamBuilder<DataDocument>(
                   // Get the current user's document from the 'users' collection
-                  stream: FirebaseFirestore.instance
-                      .collection('users')
-                      .doc(FirebaseAuth.instance.currentUser?.uid) // Get logged-in user's ID
-                      .snapshots(),
+                  stream: AppData.document('users', 'current'),
                   builder: (context, snapshot) {
                     int dayNumber = 1; // Default to Day 1
-                    
+
                     if (snapshot.hasData && snapshot.data!.exists) {
                       final userData = snapshot.data!.data();
-                      if (userData != null && userData.containsKey('joinDate')) {
+                      if (userData != null &&
+                          userData.containsKey('joinDate')) {
                         final Timestamp joinTimestamp = userData['joinDate'];
                         final DateTime joinDate = joinTimestamp.toDate();
                         final DateTime today = DateTime.now();
@@ -126,14 +126,18 @@ class _DashboardTabState extends State<DashboardTab> {
                             Text(
                               'DAY $dayNumber', // <-- This is now dynamic
                               style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white),
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                             ),
                             const SizedBox(height: 8),
                             const Text(
                               'Consistency builds the foundation.',
-                              style: TextStyle(fontSize: 16, color: Colors.white70),
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.white70,
+                              ),
                             ),
                           ],
                         ),
@@ -141,16 +145,17 @@ class _DashboardTabState extends State<DashboardTab> {
                     );
                   },
                 ),
+
                 // --- END OF DYNAMIC HEADER ---
-                
                 const Padding(
                   padding: EdgeInsets.only(top: 8.0, bottom: 12.0),
                   child: Text(
                     'Quick Stats',
                     style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white70),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white70,
+                    ),
                   ),
                 ),
                 Row(
@@ -163,7 +168,10 @@ class _DashboardTabState extends State<DashboardTab> {
                         percent: 5 / 7, // Placeholder
                         center: const Text(
                           '5/7',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
                         progressColor: Colors.orange,
                         backgroundColor: Colors.grey.shade800,
@@ -175,11 +183,19 @@ class _DashboardTabState extends State<DashboardTab> {
                       const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.local_fire_department, color: Colors.orange, size: 28),
+                          Icon(
+                            Icons.local_fire_department,
+                            color: Colors.orange,
+                            size: 28,
+                          ),
                           SizedBox(width: 8),
-                          Text('12',
-                              style: TextStyle(
-                                  fontSize: 20, fontWeight: FontWeight.bold)),
+                          Text(
+                            '12',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -200,29 +216,30 @@ class _DashboardTabState extends State<DashboardTab> {
                 const SizedBox(height: 16),
 
                 // --- "Push Day" Card (Live Data) ---
-                StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                  stream: FirebaseFirestore.instance
-                      .collection('program')
-                      .doc(_currentWeekId)
-                      .snapshots(),
-                  builder: (context, AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> snapshot) {
+                StreamBuilder<DataDocument>(
+                  stream: AppData.document('program', _currentWeekId),
+                  builder: (context, AsyncSnapshot<DataDocument> snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
                     }
                     if (!snapshot.hasData || !snapshot.data!.exists) {
                       return _buildGlowCard(
-                          context: context,
-                          child: const ListTile(title: Text('No workout found')));
+                        context: context,
+                        child: const ListTile(title: Text('No workout found')),
+                      );
                     }
 
                     final workoutData = snapshot.data!.data();
                     if (workoutData == null) {
                       return _buildGlowCard(
-                          context: context,
-                          child: const ListTile(title: Text('Workout data is empty.')));
+                        context: context,
+                        child: const ListTile(
+                          title: Text('Workout data is empty.'),
+                        ),
+                      );
                     }
                     final exercises = workoutData[_todayWorkoutKey] ?? [];
-                    final exercisesPreview = exercises.take(2).toList(); 
+                    final exercisesPreview = exercises.take(2).toList();
 
                     return _buildGlowCard(
                       context: context,
@@ -234,11 +251,16 @@ class _DashboardTabState extends State<DashboardTab> {
                             Text(
                               _todayWorkoutName.toUpperCase(),
                               style: const TextStyle(
-                                  fontSize: 20, fontWeight: FontWeight.bold),
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             const Text(
                               'Stronger than yesterday',
-                              style: TextStyle(color: Colors.orange, fontSize: 16),
+                              style: TextStyle(
+                                color: Colors.orange,
+                                fontSize: 16,
+                              ),
                             ),
                             const SizedBox(height: 16),
                             ...exercisesPreview.map((exercise) {
@@ -247,11 +269,16 @@ class _DashboardTabState extends State<DashboardTab> {
                                 padding: const EdgeInsets.only(bottom: 8.0),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.fitness_center,
-                                        size: 20, color: Colors.white70),
+                                    const Icon(
+                                      Icons.fitness_center,
+                                      size: 20,
+                                      color: Colors.white70,
+                                    ),
                                     const SizedBox(width: 12),
-                                    Text(name,
-                                        style: const TextStyle(fontSize: 16)),
+                                    Text(
+                                      name,
+                                      style: const TextStyle(fontSize: 16),
+                                    ),
                                   ],
                                 ),
                               );
@@ -276,16 +303,18 @@ class _DashboardTabState extends State<DashboardTab> {
                               child: const Text(
                                 'START WORKOUT',
                                 style: TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 16),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
                               ),
-                            )
+                            ),
                           ],
                         ),
                       ),
                     );
                   },
                 ),
-                
+
                 // --- Today's Nutrition (Placeholder) ---
                 _buildGlowCard(
                   context: context,
@@ -296,24 +325,32 @@ class _DashboardTabState extends State<DashboardTab> {
                       children: [
                         const Text(
                           "TODAY'S NUTRITION",
-                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('1200 / 2000 kcal',
-                                style: TextStyle(color: Colors.white70)),
-                            Text('80 g / 150 g',
-                                style: TextStyle(color: Colors.white70)),
+                            const Text(
+                              '1200 / 2000 kcal',
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                            Text(
+                              '80 g / 150 g',
+                              style: TextStyle(color: Colors.white70),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 8),
                         LinearProgressIndicator(
                           value: 1200 / 2000,
                           backgroundColor: Colors.grey.shade800,
-                          valueColor:
-                              const AlwaysStoppedAnimation<Color>(Colors.orange),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Colors.orange,
+                          ),
                           minHeight: 8,
                           borderRadius: BorderRadius.circular(4),
                         ),
@@ -321,8 +358,9 @@ class _DashboardTabState extends State<DashboardTab> {
                         LinearProgressIndicator(
                           value: 80 / 150,
                           backgroundColor: Colors.grey.shade800,
-                          valueColor:
-                              const AlwaysStoppedAnimation<Color>(Colors.orange),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Colors.orange,
+                          ),
                           minHeight: 8,
                           borderRadius: BorderRadius.circular(4),
                         ),
