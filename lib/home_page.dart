@@ -21,6 +21,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  int _sampleGeneration = 0;
   int _selectedIndex = 0; // Tracks the selected tab on the bottom bar
 
   // --- 2. THIS IS YOUR NEW LIST OF 5 CORE TABS ---
@@ -144,7 +145,10 @@ class _HomePageState extends State<HomePage> {
                       spacing: 12,
                       children: [
                         TextButton(
-                          onPressed: AppData.reset,
+                          onPressed: () {
+                            AppData.reset();
+                            setState(() => _sampleGeneration++);
+                          },
                           child: const Text('Reset sample'),
                         ),
                         TextButton(
@@ -171,7 +175,14 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
-          Expanded(child: ClipRect(child: _widgetOptions.elementAt(_selectedIndex))),
+          Expanded(
+            child: ClipRect(
+              child: KeyedSubtree(
+                key: ValueKey(_sampleGeneration),
+                child: _widgetOptions.elementAt(_selectedIndex),
+              ),
+            ),
+          ),
         ],
       ),
 

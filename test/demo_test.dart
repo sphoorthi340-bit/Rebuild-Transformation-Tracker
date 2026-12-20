@@ -51,9 +51,13 @@ void main() {
     await tester.tap(find.text('Save Check-in'));
     await tester.pumpAndSettle();
     expect(AppData.records['journal']!.length, 1);
-    AppData.reset();
+    await tester.tap(find.text('Reset sample'));
     await tester.pumpAndSettle();
     expect(AppData.records, isEmpty);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+      isEmpty,
+    );
     expect(tester.takeException(), isNull);
   }, skip: !showcaseDemo);
 }
