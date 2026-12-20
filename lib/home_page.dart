@@ -171,7 +171,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
-          Expanded(child: _widgetOptions.elementAt(_selectedIndex)),
+          Expanded(child: ClipRect(child: _widgetOptions.elementAt(_selectedIndex))),
         ],
       ),
 
