@@ -1,5 +1,7 @@
 # Project Rebuild
 
+[Open the Flutter sample](https://sphoorthi340-bit.github.io/Tech-Portfolio-Website/demos/rebuild/) · [How it works](https://sphoorthi340-bit.github.io/Tech-Portfolio-Website/projects/rebuild/)
+
 A Flutter personal tracking prototype with dashboard, workouts, nutrition, progress and journal tabs, plus supporting screens. Existing Firebase Auth and Firestore code requires an owner-selected development project. No clinical benefits, rendering complexity or measured frame rates are claimed.
 
 ## Local build without an account
